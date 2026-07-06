@@ -1,4 +1,9 @@
 # cpz-utils
+![Java](https://img.shields.io/badge/Java-17+-orange)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.cdpoloz/cpz-utils?label=Maven%20Central&color=1f6feb)](https://central.sonatype.com/artifact/io.github.cdpoloz/cpz-utils)
+![Status](https://img.shields.io/badge/status-active-brightgreen)
+![License](https://img.shields.io/badge/license-Apache--2.0-lightgrey)
+[![GitHub](https://img.shields.io/badge/GitHub-cdpoloz-181717?logo=github)](https://github.com/cdpoloz)
 
 `cpz-utils` is a small Java utility library for reusable application logic.
 
