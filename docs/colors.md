@@ -13,6 +13,7 @@ Typical uses include:
 - creating packed RGB and ARGB colors
 - creating grayscale colors
 - creating colors from percentage channels
+- creating packed ARGB colors from HSL components
 - replacing the alpha channel of an existing color
 - interpolating between two packed ARGB colors
 - reading alpha, red, green, and blue channels from a packed color
@@ -50,6 +51,19 @@ byteValue = percent * 255 / 100;
 ```
 
 This keeps behavior simple and deterministic.
+
+HSL construction methods use:
+
+- hue in degrees, normalized cyclically to the `0..<360` range
+- saturation as a percentage, clamped to `0..100`
+- lightness as a percentage, clamped to `0..100`
+
+For example, hue values `0`, `360`, and `720` represent the same hue. Negative
+hue values are also normalized cyclically, so `-60` is equivalent to `300`.
+
+HSL components use `double` values to preserve fractional degrees and
+percentages. Hue, saturation, and lightness must be finite; `NaN` and infinite
+values are rejected with `IllegalArgumentException`.
 
 ## Construction Methods
 
@@ -90,6 +104,36 @@ int darkGray = Colors.grayPct(25);
 int fadedGray = Colors.agrayPct(40, 25);
 ```
 
+HSL construction methods convert hue, saturation, and lightness to RGB before
+packing the result as `0xAARRGGBB`.
+
+`hsl(double hue, double saturationPercent, double lightnessPercent)` creates an
+opaque color:
+
+```java
+int red = Colors.hsl(0, 100, 50);
+int green = Colors.hsl(120, 100, 50);
+int blue = Colors.hsl(240, 100, 50);
+```
+
+`ahsl(int alpha, double hue, double saturationPercent, double
+lightnessPercent)` creates an HSL color with an explicit alpha byte:
+
+```java
+int translucentMagenta = Colors.ahsl(128, 300, 100, 50);
+```
+
+`ahslPct(int alphaPercent, double hue, double saturationPercent, double
+lightnessPercent)` uses a percentage alpha channel:
+
+```java
+int fadedCyan = Colors.ahslPct(40, 180, 100, 50);
+```
+
+Saturation and lightness are clamped independently. A saturation of `0`
+produces a grayscale color regardless of hue, while lightness `0` produces
+black and lightness `100` produces white.
+
 Available construction methods include:
 
 - `rgb(int red, int green, int blue)`
@@ -100,6 +144,9 @@ Available construction methods include:
 - `argbPct(int alphaPercent, int redPercent, int greenPercent, int bluePercent)`
 - `grayPct(int valuePercent)`
 - `agrayPct(int alphaPercent, int valuePercent)`
+- `hsl(double hue, double saturationPercent, double lightnessPercent)`
+- `ahsl(int alpha, double hue, double saturationPercent, double lightnessPercent)`
+- `ahslPct(int alphaPercent, double hue, double saturationPercent, double lightnessPercent)`
 
 ## Interpolation
 
@@ -179,6 +226,7 @@ older code, but new code should use `withAlpha(...)` when replacing alpha and
 - packed `int` ARGB representation
 - explicit channel ranges
 - clamped construction inputs
+- HSL-to-ARGB construction without exposing framework-specific color objects
 - no framework dependency
 - no hidden rendering behavior
 
@@ -191,6 +239,14 @@ Create a color:
 
 ```java
 int accent = Colors.rgb(40, 120, 220);
+```
+
+Create colors from HSL components:
+
+```java
+int accent = Colors.hsl(210, 72.5, 51);
+int translucentAccent = Colors.ahsl(128, 210, 72.5, 51);
+int fadedAccent = Colors.ahslPct(40, 210, 72.5, 51);
 ```
 
 Modify alpha:
@@ -235,13 +291,16 @@ int midTransition = Colors.lerpColor(start, end, 0.5f);
 
 `Colors` does not provide:
 
-- HSL or HSV conversion
+- RGB-to-HSL component extraction
+- HSV construction or conversion
+- general-purpose or bidirectional color-space conversion
 - CSS color parsing
 - gradient generation
 - named color palettes
 - high-level color objects
 - rendering or framework adapters
 
-Those features are outside the scope of this first color utility. The current
-class stays focused on packed ARGB construction, alpha adjustment, and component
-reading, plus direct interpolation between two packed colors.
+Those features are outside the current scope of this color utility. The class
+stays focused on packed ARGB construction, including HSL-to-ARGB construction,
+alpha adjustment, component reading, and direct interpolation between two
+packed colors.

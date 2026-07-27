@@ -78,13 +78,14 @@ packed ARGB integers in `0xAARRGGBB` format.
 
 It supports:
 
-- RGB, ARGB, grayscale, and percentage-based construction.
+- RGB, ARGB, grayscale, percentage-based, and HSL construction.
 - Alpha replacement.
 - Alpha, red, green, and blue channel reading.
 - Direct interpolation between two packed ARGB colors.
 
-It does not provide CSS parsing, named palettes, gradients, HSL/HSV conversion,
-or rendering integration.
+It does not provide CSS parsing, named palettes, gradients, RGB-to-HSL
+extraction, HSV conversion, general-purpose color-space conversion, or
+rendering integration.
 
 ### noise
 
@@ -114,36 +115,36 @@ three independent one-dimensional values; it is not spatial 3D noise.
 
 ```text
 cpz-utils/
-├── LICENSE
-├── README.md
-├── docs/
-│   ├── colors.md
-│   ├── countdown.md
-│   ├── fixed-step-timer.md
-│   ├── noise.md
-│   ├── stopwatch.md
-│   └── timer.md
-└── src/
-    └── com/
-        └── cpz/
-            └── utils/
-                ├── color/
-                │   └── Colors.java
-                ├── noise/
-                │   ├── FractalNoise.java
-                │   ├── NoiseField.java
-                │   ├── NoiseSource.java
-                │   ├── NoiseValue.java
-                │   ├── NoiseVector3.java
-                │   ├── PerlinNoise.java
-                │   └── Vector3f.java
-                └── time/
-                    ├── Countdown.java
-                    ├── FixedStepTimer.java
-                    ├── Stopwatch.java
-                    ├── SystemTimeSource.java
-                    ├── TimeSource.java
-                    └── Timer.java
+â”œâ”€â”€ LICENSE
+â”œâ”€â”€ README.md
+â”œâ”€â”€ docs/
+â”‚   â”œâ”€â”€ colors.md
+â”‚   â”œâ”€â”€ countdown.md
+â”‚   â”œâ”€â”€ fixed-step-timer.md
+â”‚   â”œâ”€â”€ noise.md
+â”‚   â”œâ”€â”€ stopwatch.md
+â”‚   â””â”€â”€ timer.md
+â””â”€â”€ src/
+    â””â”€â”€ com/
+        â””â”€â”€ cpz/
+            â””â”€â”€ utils/
+                â”œâ”€â”€ color/
+                â”‚   â””â”€â”€ Colors.java
+                â”œâ”€â”€ noise/
+                â”‚   â”œâ”€â”€ FractalNoise.java
+                â”‚   â”œâ”€â”€ NoiseField.java
+                â”‚   â”œâ”€â”€ NoiseSource.java
+                â”‚   â”œâ”€â”€ NoiseValue.java
+                â”‚   â”œâ”€â”€ NoiseVector3.java
+                â”‚   â”œâ”€â”€ PerlinNoise.java
+                â”‚   â””â”€â”€ Vector3f.java
+                â””â”€â”€ time/
+                    â”œâ”€â”€ Countdown.java
+                    â”œâ”€â”€ FixedStepTimer.java
+                    â”œâ”€â”€ Stopwatch.java
+                    â”œâ”€â”€ SystemTimeSource.java
+                    â”œâ”€â”€ TimeSource.java
+                    â””â”€â”€ Timer.java
 ```
 
 IDE metadata may be present in local checkouts, but it is not part of the
@@ -234,6 +235,14 @@ int red = Colors.red(overlay);
 int alpha = Colors.alpha(overlay);
 ```
 
+```java
+import com.cpz.utils.color.Colors;
+
+int accent = Colors.hsl(210, 72.5, 51);
+int translucentAccent = Colors.ahsl(128, 210, 72.5, 51);
+int fadedAccent = Colors.ahslPct(40, 210, 72.5, 51);
+```
+
 ---
 
 ## Module Notes
@@ -258,6 +267,12 @@ objects.
 
 Construction inputs are clamped to their expected ranges. Channel readers simply
 extract bytes from the packed integer.
+
+HSL construction uses hue in degrees and saturation and lightness as
+percentages. Hue is normalized cyclically to `0..<360`, while saturation and
+lightness are clamped to `0..100`. HSL values are converted to RGB and returned
+in the same packed `0xAARRGGBB` representation used by the rest of the API.
+Non-finite HSL components are rejected.
 
 ### noise
 
@@ -322,7 +337,8 @@ Out of scope for the current project:
 - rendering utilities
 - UI components
 - additional noise algorithms beyond the current Perlin and fBm implementations
-- color-space conversion systems
+- general-purpose or bidirectional color-space conversion systems
+
 The API is stable for current modules, but the library is still evolving.
 
 ---

@@ -258,4 +258,136 @@ public final class Colors {
 
         return argb(a, r, g, b);
     }
+
+    /**
+     * Creates an opaque color from HSL components.
+     * <p>
+     * Hue is expressed in degrees and normalized cyclically to {@code 0..<360}.
+     * Saturation and lightness are expressed as percentages and clamped to
+     * {@code 0..100}. The resulting color is converted to RGB and packed as
+     * {@code 0xAARRGGBB} with an alpha channel of {@code 255}.
+     *
+     * @param hue               hue in degrees
+     * @param saturationPercent saturation percentage, clamped to {@code 0..100}
+     * @param lightnessPercent  lightness percentage, clamped to {@code 0..100}
+     * @return packed opaque {@code 0xAARRGGBB} color
+     * @throws IllegalArgumentException if any HSL component is not finite
+     */
+    public static int hsl(
+            double hue,
+            double saturationPercent,
+            double lightnessPercent) {
+
+        return ahsl(255, hue, saturationPercent, lightnessPercent);
+    }
+
+    /**
+     * Creates a color from an alpha channel and HSL components.
+     * <p>
+     * Hue is expressed in degrees and normalized cyclically to {@code 0..<360}.
+     * Saturation and lightness are expressed as percentages and clamped to
+     * {@code 0..100}. The resulting HSL color is converted to RGB and packed as
+     * {@code 0xAARRGGBB}.
+     *
+     * @param alpha             alpha channel, clamped to {@code 0..255}
+     * @param hue               hue in degrees
+     * @param saturationPercent saturation percentage, clamped to {@code 0..100}
+     * @param lightnessPercent  lightness percentage, clamped to {@code 0..100}
+     * @return packed {@code 0xAARRGGBB} color
+     * @throws IllegalArgumentException if any HSL component is not finite
+     */
+    public static int ahsl(
+            int alpha,
+            double hue,
+            double saturationPercent,
+            double lightnessPercent) {
+
+        requireFinite(hue, "hue");
+        requireFinite(saturationPercent, "saturationPercent");
+        requireFinite(lightnessPercent, "lightnessPercent");
+
+        double normalizedHue = ((hue % 360.0) + 360.0) % 360.0;
+        double saturation = clampPercent(saturationPercent) / 100.0;
+        double lightness = clampPercent(lightnessPercent) / 100.0;
+
+        double chroma = (1.0 - Math.abs(2.0 * lightness - 1.0))
+                * saturation;
+
+        double hueSector = normalizedHue / 60.0;
+        double intermediate = chroma
+                * (1.0 - Math.abs(hueSector % 2.0 - 1.0));
+
+        double redComponent;
+        double greenComponent;
+        double blueComponent;
+
+        if (hueSector < 1.0) {
+            redComponent = chroma;
+            greenComponent = intermediate;
+            blueComponent = 0.0;
+        } else if (hueSector < 2.0) {
+            redComponent = intermediate;
+            greenComponent = chroma;
+            blueComponent = 0.0;
+        } else if (hueSector < 3.0) {
+            redComponent = 0.0;
+            greenComponent = chroma;
+            blueComponent = intermediate;
+        } else if (hueSector < 4.0) {
+            redComponent = 0.0;
+            greenComponent = intermediate;
+            blueComponent = chroma;
+        } else if (hueSector < 5.0) {
+            redComponent = intermediate;
+            greenComponent = 0.0;
+            blueComponent = chroma;
+        } else {
+            redComponent = chroma;
+            greenComponent = 0.0;
+            blueComponent = intermediate;
+        }
+
+        double match = lightness - chroma / 2.0;
+
+        int red = (int) Math.round((redComponent + match) * 255.0);
+        int green = (int) Math.round((greenComponent + match) * 255.0);
+        int blue = (int) Math.round((blueComponent + match) * 255.0);
+
+        return argb(alpha, red, green, blue);
+    }
+
+    /**
+     * Creates a color from an alpha percentage and HSL components.
+     *
+     * @param alphaPercent      alpha percentage, clamped to {@code 0..100}
+     * @param hue               hue in degrees
+     * @param saturationPercent saturation percentage, clamped to {@code 0..100}
+     * @param lightnessPercent  lightness percentage, clamped to {@code 0..100}
+     * @return packed {@code 0xAARRGGBB} color
+     * @throws IllegalArgumentException if any HSL component is not finite
+     */
+    public static int ahslPct(
+            int alphaPercent,
+            double hue,
+            double saturationPercent,
+            double lightnessPercent) {
+
+        return ahsl(
+                pctToByte(alphaPercent),
+                hue,
+                saturationPercent,
+                lightnessPercent
+        );
+    }
+
+    private static double clampPercent(double value) {
+        return Math.max(0.0, Math.min(100.0, value));
+    }
+
+    private static void requireFinite(double value, String name) {
+        if (!Double.isFinite(value)) {
+            throw new IllegalArgumentException(name + " must be finite");
+        }
+    }
+
 }
