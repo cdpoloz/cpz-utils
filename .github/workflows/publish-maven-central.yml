@@ -3,6 +3,12 @@ name: Publish to Maven Central
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      release_ref:
+        description: Tag or branch to publish
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -14,6 +20,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.release_ref || github.ref }}
 
       - name: Set up Java
         uses: actions/setup-java@v4
