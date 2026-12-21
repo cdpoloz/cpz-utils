@@ -154,14 +154,14 @@ runtime API.
 
 ## Maven
 
-`cpz-utils` `0.2.3` is publicly available from Maven Central. Add this
-dependency to your project:
+To use `cpz-utils` `0.2.5`, install it locally with `mvn clean install`
+or use Maven Central once this version is published. Add this dependency:
 
 ```xml
 <dependency>
     <groupId>io.github.cdpoloz</groupId>
     <artifactId>cpz-utils</artifactId>
-    <version>0.2.3</version>
+    <version>0.2.5</version>
 </dependency>
 ```
 

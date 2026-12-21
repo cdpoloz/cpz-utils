@@ -6,6 +6,6 @@ authors:
   - family-names: "Polo Zamora"
     given-names: "Carlos"
     website: "https://github.com/cdpoloz"
-version: "0.2.4"
+version: "0.2.5"
 repository-code: "https://github.com/cdpoloz/cpz-utils"
 license: Apache-2.0
