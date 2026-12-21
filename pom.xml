@@ -13,11 +13,6 @@
   <description>Pure Java utilities for time management, packed ARGB colors, deterministic noise generation, and stateful noise progression.</description>
   <url>https://github.com/cdpoloz/cpz-utils</url>
 
-  <properties>
-    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <maven.compiler.release>17</maven.compiler.release>
-  </properties>
-
   <licenses>
     <license>
       <name>Apache License, Version 2.0</name>
@@ -29,7 +24,7 @@
   <developers>
     <developer>
       <id>cdpoloz</id>
-      <name>Carlos Polo Z.</name>
+      <name>Carlos Polo Zamora</name>
       <email>cdpoloz@gmail.com</email>
       <url>https://github.com/cdpoloz</url>
     </developer>
@@ -39,7 +34,13 @@
     <connection>scm:git:https://github.com/cdpoloz/cpz-utils.git</connection>
     <developerConnection>scm:git:ssh://git@github.com/cdpoloz/cpz-utils.git</developerConnection>
     <url>https://github.com/cdpoloz/cpz-utils</url>
+    <tag>HEAD</tag>
   </scm>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>17</maven.compiler.release>
+  </properties>
 
   <build>
     <resources>
